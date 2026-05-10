@@ -223,7 +223,17 @@ function showContent(day, surpriseNum, type) {
 /* Storage Helpers */
 function getUnlockedData() {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+
+    try {
+        const parsed = JSON.parse(data);
+        if (Array.isArray(parsed)) return parsed;
+    } catch (err) {
+        console.warn("Resetting unreadable unlock progress.", err);
+    }
+
+    localStorage.removeItem(STORAGE_KEY);
+    return [];
 }
 
 function isSurpriseUnlocked(id) {
